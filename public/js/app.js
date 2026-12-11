@@ -235,7 +235,9 @@ function crearItem(reg, texto, onDel, onEdit, seccion, voucherParaForm) {
   // Descuentos -> viñeta SS + ícono. Tienda/Delivery -> Accesorio + Promo LLAA + ícono.
   const footer = (seccion === 'obsitel')
     ? crearVinetaSS(reg, seccion, voucherParaForm)
-    : crearFooterVentas(reg, seccion, voucherParaForm);
+    : (seccion === 'tienda' || seccion === 'delivery')
+      ? crearFooterVentas(reg, seccion, voucherParaForm)
+      : crearFooterFormulario(reg, seccion, voucherParaForm);
 
   div.appendChild(header);
   div.appendChild(desc);
@@ -299,10 +301,10 @@ async function renderHist(seccion, genTexto, genVoucherForm) {
 
 /* ── Borrar todo historial ───────────────────────────────── */
 async function borrarTodo(seccion) {
-  const nombres = { obsitel: 'Obsitel', tienda: 'Venta Tienda', delivery: 'Venta Delivery' };
+  const nombres = { obsitel: 'Obsitel', tienda: 'Venta Tienda', delivery: 'Venta Delivery', noventa: 'No venta', upselling: 'Upselling' };
   if (!confirm(`Borrar todo el historial de ${nombres[seccion]}?`)) return;
   await apiFetch('DELETE', seccion);
-  const renders = { obsitel: renderObsitel, tienda: renderTienda, delivery: renderDelivery };
+  const renders = { obsitel: renderObsitel, tienda: renderTienda, delivery: renderDelivery, noventa: renderNoVenta, upselling: renderUpselling };
   renders[seccion]();
 }
 
@@ -508,11 +510,11 @@ async function renderPapelera() {
 
     const meta = document.createElement('div');
     meta.className = 'papelera-item-meta';
-    const origenLabel = { obsitel:'Obsitel', tienda:'Venta Tienda', delivery:'Venta Delivery' }[reg._origen] || reg._origen || '';
+    const origenLabel = { obsitel:'Obsitel', tienda:'Venta Tienda', delivery:'Venta Delivery', noventa:'No venta', upselling:'Upselling' }[reg._origen] || reg._origen || '';
     meta.textContent = origenLabel + (reg._fecha ? '  ·  ' + reg._fecha : '');
 
     const txt = document.createElement('div');
-    const fns = { obsitel: textoObsitel, tienda: textoTienda, delivery: textoDelivery };
+    const fns = { obsitel: textoObsitel, tienda: textoTienda, delivery: textoDelivery, noventa: textoNoVenta, upselling: textoUpselling };
     txt.textContent = reg._textoEditado || (fns[reg._origen] ? fns[reg._origen](reg) : JSON.stringify(reg));
 
     bodyWrap.appendChild(meta);
@@ -565,9 +567,117 @@ async function eliminarSeleccion() {
   renderPapelera();
 }
 
+/* ════════════════════════════════════════════════════════
+   NO VENTA  (formulario "noventa" en formsConfig.js)
+   ════════════════════════════════════════════════════════ */
+function textoNoVenta(d) {
+  return [
+    d.link,
+    'Tipo de ofrecimiento que se priorizó: ' + (d.tipo_ofrecimiento || ''),
+    'Usuario asesor: ' + (d.asesor || ''),
+    'Consulta inicial del cliente: ' + (d.consulta || ''),
+    'Motivo no venta: ' + (d.motivo || ''),
+    'Fecha a contactar: ' + (d.fecha || '')
+  ].join('\n');
+}
+
+function voucherNoVenta(d) {
+  return {
+    _seccion:         'noventa',
+    link:             d.link,
+    tipoOfrecimiento: d.tipo_ofrecimiento,
+    asesor:           d.asesor,
+    consultaInicial:  d.consulta,
+    motivoNoVenta:    d.motivo,
+    fecha:            d.fecha
+  };
+}
+
+function renderNoVenta() { renderHist('noventa', textoNoVenta, voucherNoVenta); }
+
+async function guardarNoVenta() {
+  await apiFetch('POST', 'noventa', {
+    _fecha: fechaHoraAhora(),
+    link: v('nv_link'), tipo_ofrecimiento: v('nv_tipo'), asesor: v('nv_asesor'),
+    consulta: v('nv_consulta'), motivo: v('nv_motivo'), fecha: v('nv_fecha')
+  });
+  clr(['nv_link','nv_tipo','nv_asesor','nv_consulta','nv_motivo','nv_fecha']);
+  renderNoVenta();
+}
+
+/* ════════════════════════════════════════════════════════
+   UPSELLING  (formulario "upselling" en formsConfig.js)
+   ════════════════════════════════════════════════════════ */
+function textoUpselling(d) {
+  return [
+    'N° de orden: ' + (d.orden || ''),
+    'Usuario Siebel: ' + (d.usuario || '')
+  ].join('\n');
+}
+
+function voucherUpselling(d) {
+  return {
+    _seccion:      'upselling',
+    orden:         d.orden,
+    usuarioSiebel: d.usuario
+  };
+}
+
+function renderUpselling() { renderHist('upselling', textoUpselling, voucherUpselling); }
+
+async function guardarUpselling() {
+  await apiFetch('POST', 'upselling', {
+    _fecha: fechaHoraAhora(),
+    orden: v('up_orden'), usuario: v('up_usuario')
+  });
+  clr(['up_orden', 'up_usuario']);
+  renderUpselling();
+}
+
+/* ── Solo ícono Google Forms (No venta / Upselling) ──────── */
+function crearFooterFormulario(reg, seccion, voucherParaForm) {
+  const wrap = document.createElement('div');
+  wrap.className = 'item-respuesta';
+
+  const iconBtn = document.createElement('div');
+  iconBtn.className = 'item-respuesta-icon';
+  iconBtn.title = 'Enviar a Google Forms';
+  if (reg._formEnviado) iconBtn.classList.add('enviado');
+
+  iconBtn.addEventListener('click', () => {
+    enviarAGoogleForms(seccion, voucherParaForm(), iconBtn);
+    if (reg._id) {
+      setTimeout(() => apiFetch('PUT', `${seccion}/${reg._id}`, { _formEnviado: true }), 500);
+    }
+  });
+
+  wrap.appendChild(iconBtn);
+  return wrap;
+}
+
+/* ── Llena un <datalist> con las opciones del formulario ── */
+function poblarDatalist(id, opciones) {
+  const dl = document.getElementById(id);
+  if (!dl) return;
+  dl.innerHTML = '';
+  opciones.forEach(o => {
+    const op = document.createElement('option');
+    op.value = o;
+    dl.appendChild(op);
+  });
+}
+
+poblarDatalist('nv_tipo_list', OPCIONES_NV_TIPO_OFRECIMIENTO);
+poblarDatalist('nv_asesor_list', OPCIONES_NV_ASESOR);
+poblarDatalist('nv_consulta_list', OPCIONES_NV_CONSULTA_INICIAL);
+poblarDatalist('nv_motivo_list', OPCIONES_NV_MOTIVO);
+poblarDatalist('up_usuario_list', OPCIONES_UPSELLING_USUARIO);
+
 /* ── Init (llamado desde auth.js una vez confirmada la sesión) ─ */
 function iniciarApp() {
   renderObsitel();
   renderTienda();
   renderDelivery();
+  renderNoVenta();
+  renderUpselling();
 }

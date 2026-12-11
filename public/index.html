@@ -21,6 +21,8 @@
   <button class="nav-btn" onclick="ir('obsitel')">Descuentos Obsitel</button>
   <button class="nav-btn" onclick="ir('tienda')">Venta tienda</button>
   <button class="nav-btn" onclick="ir('delivery')">Venta delivery</button>
+  <button class="nav-btn" onclick="ir('noventa')">No venta</button>
+  <button class="nav-btn" onclick="ir('upselling')">Upselling</button>
   <button class="nav-btn" onclick="ir('configuracion')">⚙ Configuración</button>
   <div style="flex:1;"></div>
   <div id="usuario-actual" class="sidebar-usuario"></div>
@@ -153,6 +155,49 @@
 
       <button class="accion" onclick="guardarDelivery()">Guardar</button>
       <div class="historial" id="hist_delivery"></div>
+    </div>
+  </div>
+
+  <!-- NO VENTA -->
+  <div id="noventa" class="seccion">
+    <div class="container">
+      <button class="clear-all" onclick="borrarTodo('noventa')">Borrar Historial</button>
+      <h2>No venta</h2>
+
+      <input type="text" id="nv_link" placeholder="Link de botmaker" required>
+
+      <input type="text" list="nv_tipo_list" id="nv_tipo" placeholder="Tipo de ofrecimiento que se priorizó" required>
+      <datalist id="nv_tipo_list"></datalist>
+
+      <input type="text" list="nv_asesor_list" id="nv_asesor" placeholder="Usuario asesor" required>
+      <datalist id="nv_asesor_list"></datalist>
+
+      <input type="text" list="nv_consulta_list" id="nv_consulta" placeholder="Consulta inicial del cliente" required>
+      <datalist id="nv_consulta_list"></datalist>
+
+      <input type="text" list="nv_motivo_list" id="nv_motivo" placeholder="Motivo no venta" required>
+      <datalist id="nv_motivo_list"></datalist>
+
+      <input type="text" id="nv_fecha" class="input-fecha-trigger" placeholder="Si es cliente agendado: fecha a contactar" readonly onclick="abrirDatepicker('nv_fecha')">
+
+      <button class="accion" onclick="guardarNoVenta()">Guardar</button>
+      <div class="historial" id="hist_noventa"></div>
+    </div>
+  </div>
+
+  <!-- UPSELLING -->
+  <div id="upselling" class="seccion">
+    <div class="container">
+      <button class="clear-all" onclick="borrarTodo('upselling')">Borrar Historial</button>
+      <h2>Upselling</h2>
+
+      <input type="text" id="up_orden" placeholder="N° de orden" required>
+
+      <input type="text" list="up_usuario_list" id="up_usuario" placeholder="Usuario Siebel" required>
+      <datalist id="up_usuario_list"></datalist>
+
+      <button class="accion" onclick="guardarUpselling()">Guardar</button>
+      <div class="historial" id="hist_upselling"></div>
     </div>
   </div>
 

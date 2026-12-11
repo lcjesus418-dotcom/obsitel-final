@@ -79,7 +79,7 @@ app.use('/api', verificarToken);
 app.get('/api/:seccion', async (req, res) => {
   try {
     const { seccion } = req.params;
-    if (!['obsitel', 'tienda', 'delivery', 'papelera'].includes(seccion)) {
+    if (!['obsitel', 'tienda', 'delivery', 'noventa', 'upselling', 'papelera'].includes(seccion)) {
       return res.status(400).json({ error: 'Sección inválida' });
     }
     const registros = await Registro.find({ _seccion: seccion, userId: req.userId }).sort({ createdAt: -1 });
@@ -92,7 +92,7 @@ app.get('/api/:seccion', async (req, res) => {
 app.post('/api/:seccion', async (req, res) => {
   try {
     const { seccion } = req.params;
-    if (!['obsitel', 'tienda', 'delivery'].includes(seccion)) {
+    if (!['obsitel', 'tienda', 'delivery', 'noventa', 'upselling'].includes(seccion)) {
       return res.status(400).json({ error: 'Sección inválida' });
     }
     const registro = new Registro({ ...req.body, _seccion: seccion, userId: req.userId });
@@ -106,7 +106,7 @@ app.post('/api/:seccion', async (req, res) => {
 app.put('/api/:seccion/:id', async (req, res) => {
   try {
     const { seccion, id } = req.params;
-    if (!['obsitel', 'tienda', 'delivery', 'papelera'].includes(seccion)) {
+    if (!['obsitel', 'tienda', 'delivery', 'noventa', 'upselling', 'papelera'].includes(seccion)) {
       return res.status(400).json({ error: 'Sección inválida' });
     }
     const registro = await Registro.findOneAndUpdate(
@@ -130,7 +130,7 @@ app.delete('/api/:seccion/:id', async (req, res) => {
       return res.json({ ok: true });
     }
 
-    if (!['obsitel', 'tienda', 'delivery'].includes(seccion)) {
+    if (!['obsitel', 'tienda', 'delivery', 'noventa', 'upselling'].includes(seccion)) {
       return res.status(400).json({ error: 'Sección inválida' });
     }
 
@@ -156,7 +156,7 @@ app.delete('/api/:seccion', async (req, res) => {
       return res.json({ ok: true });
     }
 
-    if (!['obsitel', 'tienda', 'delivery'].includes(seccion)) {
+    if (!['obsitel', 'tienda', 'delivery', 'noventa', 'upselling'].includes(seccion)) {
       return res.status(400).json({ error: 'Sección inválida' });
     }
 
