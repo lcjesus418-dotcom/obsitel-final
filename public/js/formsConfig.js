@@ -211,18 +211,19 @@ const FORMS_CONFIG = {
     },
 
     // "fecha" es opcional: solo aplica si el cliente fue agendado
-    camposObligatorios: ['link', 'tipoOfrecimiento', 'asesor', 'consultaInicial', 'motivoNoVenta'],
+    camposObligatorios: ['link', 'tipoOfrecimiento', 'consultaInicial', 'motivoNoVenta'],
 
     opcionesValidas: {
       tipoOfrecimiento: OPCIONES_NV_TIPO_OFRECIMIENTO,
-      asesor:           OPCIONES_NV_ASESOR,
       consultaInicial:  OPCIONES_NV_CONSULTA_INICIAL,
       motivoNoVenta:    OPCIONES_NV_MOTIVO
     },
 
     reglas: {
-      link:  (valor) => asegurarProtocolo(valor),
-      fecha: (valor) => convertirFechaParaGoogleForms(valor)
+      link:    (valor) => asegurarProtocolo(valor),
+      fecha:   (valor) => convertirFechaParaGoogleForms(valor),
+      // El asesor no se pide en la web: se toma de Configuración (Asesor Venta)
+      asesor:  (valor, voucher, config) => config.usuarioSiebel || ''
     }
   },
 
@@ -237,10 +238,11 @@ const FORMS_CONFIG = {
       usuarioSiebel:  'entry.1560679556'
     },
 
-    camposObligatorios: ['orden', 'usuarioSiebel'],
+    camposObligatorios: ['orden'],
 
-    opcionesValidas: {
-      usuarioSiebel: OPCIONES_UPSELLING_USUARIO
+    // El usuario Siebel no se pide en la web: se toma de Configuración (Asesor Venta)
+    reglas: {
+      usuarioSiebel: (valor, voucher, config) => config.usuarioSiebel || ''
     }
   }
 

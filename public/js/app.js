@@ -574,7 +574,6 @@ function textoNoVenta(d) {
   return [
     d.link,
     'Tipo de ofrecimiento que se priorizó: ' + (d.tipo_ofrecimiento || ''),
-    'Usuario asesor: ' + (d.asesor || ''),
     'Consulta inicial del cliente: ' + (d.consulta || ''),
     'Motivo no venta: ' + (d.motivo || ''),
     'Fecha a contactar: ' + (d.fecha || '')
@@ -586,7 +585,7 @@ function voucherNoVenta(d) {
     _seccion:         'noventa',
     link:             d.link,
     tipoOfrecimiento: d.tipo_ofrecimiento,
-    asesor:           d.asesor,
+    asesor:           '',  // se completa desde Configuración (Asesor Venta)
     consultaInicial:  d.consulta,
     motivoNoVenta:    d.motivo,
     fecha:            d.fecha
@@ -598,10 +597,10 @@ function renderNoVenta() { renderHist('noventa', textoNoVenta, voucherNoVenta); 
 async function guardarNoVenta() {
   await apiFetch('POST', 'noventa', {
     _fecha: fechaHoraAhora(),
-    link: v('nv_link'), tipo_ofrecimiento: v('nv_tipo'), asesor: v('nv_asesor'),
+    link: v('nv_link'), tipo_ofrecimiento: v('nv_tipo'),
     consulta: v('nv_consulta'), motivo: v('nv_motivo'), fecha: v('nv_fecha')
   });
-  clr(['nv_link','nv_tipo','nv_asesor','nv_consulta','nv_motivo','nv_fecha']);
+  clr(['nv_link','nv_tipo','nv_consulta','nv_motivo','nv_fecha']);
   renderNoVenta();
 }
 
@@ -610,8 +609,7 @@ async function guardarNoVenta() {
    ════════════════════════════════════════════════════════ */
 function textoUpselling(d) {
   return [
-    'N° de orden: ' + (d.orden || ''),
-    'Usuario Siebel: ' + (d.usuario || '')
+    'N° de orden: ' + (d.orden || '')
   ].join('\n');
 }
 
@@ -619,7 +617,7 @@ function voucherUpselling(d) {
   return {
     _seccion:      'upselling',
     orden:         d.orden,
-    usuarioSiebel: d.usuario
+    usuarioSiebel: ''  // se completa desde Configuración (Asesor Venta)
   };
 }
 
@@ -628,9 +626,9 @@ function renderUpselling() { renderHist('upselling', textoUpselling, voucherUpse
 async function guardarUpselling() {
   await apiFetch('POST', 'upselling', {
     _fecha: fechaHoraAhora(),
-    orden: v('up_orden'), usuario: v('up_usuario')
+    orden: v('up_orden')
   });
-  clr(['up_orden', 'up_usuario']);
+  clr(['up_orden']);
   renderUpselling();
 }
 
@@ -668,10 +666,8 @@ function poblarDatalist(id, opciones) {
 }
 
 poblarDatalist('nv_tipo_list', OPCIONES_NV_TIPO_OFRECIMIENTO);
-poblarDatalist('nv_asesor_list', OPCIONES_NV_ASESOR);
 poblarDatalist('nv_consulta_list', OPCIONES_NV_CONSULTA_INICIAL);
 poblarDatalist('nv_motivo_list', OPCIONES_NV_MOTIVO);
-poblarDatalist('up_usuario_list', OPCIONES_UPSELLING_USUARIO);
 
 /* ── Init (llamado desde auth.js una vez confirmada la sesión) ─ */
 function iniciarApp() {
